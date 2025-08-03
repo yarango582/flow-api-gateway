@@ -7,6 +7,7 @@ import { FlowsModule } from './flows/flows.module';
 import { CatalogModule } from './catalog/catalog.module';
 import { MonitoringModule } from './monitoring/monitoring.module';
 import { RealtimeModule } from './realtime/realtime.module';
+import { SchedulerModule } from './scheduler/scheduler.module';
 import { ConfigModule as AppConfigModule } from './config/config.module';
 import { HealthModule } from './health/health.module';
 import { MessagingModule } from './messaging/messaging.module';
@@ -43,6 +44,7 @@ import { MessagingModule } from './messaging/messaging.module';
     CatalogModule,
     MonitoringModule,
     RealtimeModule,
+    SchedulerModule,
     MessagingModule,
     AppConfigModule,
     HealthModule,
