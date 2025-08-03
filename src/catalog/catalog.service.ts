@@ -5,7 +5,7 @@ import {
   MongoDBOperationsNode,
   DataFilterNode,
   FieldMapperNode,
-} from '@flow-platform/node-core';
+} from 'flow-platform-node-core';
 
 export interface NodeInfo {
   type: string;

@@ -11,7 +11,7 @@ import {
   RoutingKeys,
   Exchanges,
   TaskPriority,
-} from '@flow-platform/node-core';
+} from 'flow-platform-node-core';
 import { AppConfigService } from '../config/app-config.service';
 
 @Injectable()
