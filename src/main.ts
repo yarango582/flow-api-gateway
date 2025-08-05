@@ -47,10 +47,6 @@ async function bootstrap() {
         'API Gateway for the distributed flow orchestration platform',
       )
       .setVersion('2.0.0')
-      .addTag('flows', 'Flow management operations')
-      .addTag('catalog', 'Node catalog operations')
-      .addTag('monitoring', 'System monitoring and metrics')
-      .addTag('health', 'Health checks and status')
       .addBearerAuth()
       .build();
 

@@ -9,6 +9,22 @@ export class CatalogController {
 
   constructor(private readonly catalogService: CatalogService) {}
 
+  @Get('metadata')
+  @ApiOperation({
+    summary: 'Get all node metadata from node-core registry',
+    description:
+      'Returns complete node definitions with full metadata from node-core library',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Node metadata retrieved successfully',
+  })
+  async getNodeMetadata(): Promise<{ data: NodeInfo[] }> {
+    this.logger.log('Getting all node metadata from node-core registry');
+    const nodes = await this.catalogService.getAvailableNodes();
+    return { data: nodes };
+  }
+
   @Get('nodes')
   @ApiOperation({
     summary: 'Get all available nodes from node-core registry',

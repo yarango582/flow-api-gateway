@@ -9,14 +9,10 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
+import { FlowStatus, FlowNode, FlowConnection } from '../flow.types';
 
-export enum FlowStatus {
-  DRAFT = 'draft',
-  ACTIVE = 'active',
-  INACTIVE = 'inactive',
-}
-
-export class FlowNodeDto {
+// DTO for FlowNode, aligning with the re-exported type
+export class FlowNodeDto implements FlowNode {
   @ApiProperty({ description: 'Node unique identifier' })
   @IsString()
   @IsNotEmpty()
@@ -37,7 +33,8 @@ export class FlowNodeDto {
   position?: { x: number; y: number };
 }
 
-export class FlowConnectionDto {
+// DTO for FlowConnection, aligning with the re-exported type
+export class FlowConnectionDto implements FlowConnection {
   @ApiProperty({ description: 'Source node ID' })
   @IsString()
   @IsNotEmpty()

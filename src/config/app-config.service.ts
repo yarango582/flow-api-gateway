@@ -126,7 +126,7 @@ export class AppConfigService {
   }
 
   get metricsPort(): number {
-    return this.configService.get<number>('METRICS_PORT', 9090);
+    return this.configService.get<number>('METRICS_PORT', 9089);
   }
 
   get prometheusEndpoint(): string {

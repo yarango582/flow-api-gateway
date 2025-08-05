@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsOptional, IsEnum, IsString, IsNumber, Min } from 'class-validator';
 import { Type } from 'class-transformer';
-import { FlowStatus } from './create-flow.dto';
+import { FlowStatus } from '../flow.types';
 
 export class FlowQueryDto {
   @ApiProperty({

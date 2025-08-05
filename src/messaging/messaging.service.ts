@@ -7,10 +7,10 @@ import {
 import {
   RabbitMQClient,
   RabbitMQConfig,
-  MessageFactory,
   RoutingKeys,
   Exchanges,
   TaskPriority,
+  FlowExecutionMessage,
 } from 'flow-platform-node-core';
 import { AppConfigService } from '../config/app-config.service';
 
@@ -47,46 +47,9 @@ export class MessagingService implements OnModuleInit, OnModuleDestroy {
   }
 
   /**
-   * Send a flow execution request to the Orchestrator
+   * Publish a flow execution message using node-core types
    */
-  async sendFlowExecutionRequest(
-    flowData: {
-      id: string;
-      name: string;
-      version: number;
-      nodes: Array<{
-        id: string;
-        type: string;
-        config: Record<string, any>;
-        position?: { x: number; y: number };
-      }>;
-      connections: Array<{
-        sourceId: string;
-        targetId: string;
-        sourcePort?: string;
-        targetPort?: string;
-      }>;
-    },
-    options: {
-      priority?: TaskPriority;
-      userId?: string;
-      inputs?: Record<string, any>;
-    } = {},
-  ): Promise<{ executionId: string }> {
-    const message = MessageFactory.createFlowExecutionMessage({
-      flowId: flowData.id,
-      priority: options.priority || 'normal',
-      flowData: {
-        name: flowData.name,
-        version: flowData.version,
-        nodes: flowData.nodes,
-        connections: flowData.connections,
-      },
-      inputs: options.inputs,
-      userId: options.userId,
-      triggeredBy: 'api',
-    });
-
+  async publishFlowExecution(message: FlowExecutionMessage): Promise<void> {
     const routingKey = this.getFlowRoutingKey(message.priority);
 
     await this.rabbitMQClient.publish(Exchanges.MAIN, routingKey, message, {
@@ -95,10 +58,8 @@ export class MessagingService implements OnModuleInit, OnModuleDestroy {
     });
 
     this.logger.log(
-      `Flow execution request sent: ${message.executionId} for flow ${flowData.id}`,
+      `Flow execution message sent: ${message.executionId} for flow ${message.flowId}`,
     );
-
-    return { executionId: message.executionId };
   }
 
   private getFlowRoutingKey(priority: TaskPriority): string {
@@ -115,11 +76,13 @@ export class MessagingService implements OnModuleInit, OnModuleDestroy {
   private getPriorityNumber(priority: TaskPriority): number {
     switch (priority) {
       case 'high':
-        return 10;
-      case 'low':
+        return 2;
+      case 'normal':
         return 1;
+      case 'low':
+        return 0;
       default:
-        return 5;
+        return 1;
     }
   }
 }

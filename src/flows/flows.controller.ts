@@ -19,7 +19,7 @@ import {
   ApiBody,
 } from '@nestjs/swagger';
 import { FlowsService } from './flows.service';
-import { CreateFlowDto, UpdateFlowDto, FlowQueryDto } from './dto/index';
+import { CreateFlowDto, UpdateFlowDto, FlowQueryDto } from './dto';
 
 @ApiTags('Flows')
 @Controller('flows')
@@ -28,57 +28,50 @@ export class FlowsController {
 
   @Post()
   @ApiOperation({ summary: 'Create a new flow' })
-  @ApiBody({ type: CreateFlowDto })
-  @ApiResponse({ status: 201, description: 'Flow created successfully' })
-  @ApiResponse({ status: 400, description: 'Invalid flow data' })
-  @ApiResponse({ status: 409, description: 'Flow already exists' })
-  async createFlow(@Body(ValidationPipe) createFlowDto: CreateFlowDto) {
+  @ApiResponse({ status: 201, description: 'Flow created successfully.' })
+  @ApiResponse({ status: 400, description: 'Invalid input data.' })
+  async createFlow(@Body(new ValidationPipe()) createFlowDto: CreateFlowDto) {
     return this.flowsService.createFlow(createFlowDto);
   }
 
   @Get()
-  @ApiOperation({ summary: 'Get all flows with optional filtering' })
-  @ApiQuery({
-    name: 'status',
-    required: false,
-    enum: ['active', 'inactive', 'draft'],
-  })
+  @ApiOperation({ summary: 'Get all flows with pagination and filtering' })
   @ApiQuery({ name: 'page', required: false, type: Number })
   @ApiQuery({ name: 'limit', required: false, type: Number })
+  @ApiQuery({ name: 'status', required: false, type: String })
   @ApiQuery({ name: 'search', required: false, type: String })
-  @ApiResponse({ status: 200, description: 'Flows retrieved successfully' })
+  @ApiResponse({ status: 200, description: 'Flows retrieved successfully.' })
   async getFlows(@Query() query: FlowQueryDto) {
     return this.flowsService.getFlows(query);
   }
 
   @Get(':id')
-  @ApiOperation({ summary: 'Get flow by ID' })
+  @ApiOperation({ summary: 'Get a flow by its ID' })
   @ApiParam({ name: 'id', description: 'Flow UUID' })
-  @ApiResponse({ status: 200, description: 'Flow found' })
-  @ApiResponse({ status: 404, description: 'Flow not found' })
+  @ApiResponse({ status: 200, description: 'Flow found.' })
+  @ApiResponse({ status: 404, description: 'Flow not found.' })
   async getFlowById(@Param('id', ParseUUIDPipe) id: string) {
     return this.flowsService.getFlowById(id);
   }
 
   @Put(':id')
-  @ApiOperation({ summary: 'Update flow by ID' })
+  @ApiOperation({ summary: 'Update an existing flow' })
   @ApiParam({ name: 'id', description: 'Flow UUID' })
   @ApiBody({ type: UpdateFlowDto })
-  @ApiResponse({ status: 200, description: 'Flow updated successfully' })
-  @ApiResponse({ status: 404, description: 'Flow not found' })
-  @ApiResponse({ status: 400, description: 'Invalid flow data' })
+  @ApiResponse({ status: 200, description: 'Flow updated successfully.' })
+  @ApiResponse({ status: 404, description: 'Flow not found.' })
   async updateFlow(
     @Param('id', ParseUUIDPipe) id: string,
-    @Body(ValidationPipe) updateFlowDto: UpdateFlowDto,
+    @Body(new ValidationPipe()) updateFlowDto: UpdateFlowDto,
   ) {
     return this.flowsService.updateFlow(id, updateFlowDto);
   }
 
   @Delete(':id')
-  @ApiOperation({ summary: 'Delete flow by ID' })
+  @ApiOperation({ summary: 'Delete a flow' })
   @ApiParam({ name: 'id', description: 'Flow UUID' })
-  @ApiResponse({ status: 204, description: 'Flow deleted successfully' })
-  @ApiResponse({ status: 404, description: 'Flow not found' })
+  @ApiResponse({ status: 204, description: 'Flow deleted successfully.' })
+  @ApiResponse({ status: 404, description: 'Flow not found.' })
   async deleteFlow(@Param('id', ParseUUIDPipe) id: string) {
     return this.flowsService.deleteFlow(id);
   }
@@ -86,28 +79,53 @@ export class FlowsController {
   @Post(':id/execute')
   @ApiOperation({ summary: 'Execute a flow' })
   @ApiParam({ name: 'id', description: 'Flow UUID' })
-  @ApiResponse({ status: 200, description: 'Flow execution started' })
-  @ApiResponse({ status: 404, description: 'Flow not found' })
-  @ApiResponse({ status: 400, description: 'Flow cannot be executed' })
-  async executeFlow(@Param('id', ParseUUIDPipe) id: string) {
-    return this.flowsService.executeFlow(id);
+  @ApiBody({ required: false, schema: { type: 'object' } })
+  @ApiResponse({ status: 202, description: 'Flow execution accepted.' })
+  @ApiResponse({ status: 404, description: 'Flow not found.' })
+  @ApiResponse({ status: 400, description: 'Flow is not active.' })
+  async executeFlow(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() inputs: Record<string, any> = {},
+  ) {
+    return this.flowsService.executeFlow(id, inputs);
   }
 
   @Post(':id/validate')
-  @ApiOperation({ summary: 'Validate flow configuration' })
+  @ApiOperation({ summary: 'Validate flow compatibility and configuration' })
   @ApiParam({ name: 'id', description: 'Flow UUID' })
-  @ApiResponse({ status: 200, description: 'Flow validation result' })
-  @ApiResponse({ status: 404, description: 'Flow not found' })
+  @ApiResponse({ status: 200, description: 'Flow validation completed.' })
+  @ApiResponse({ status: 404, description: 'Flow not found.' })
   async validateFlow(@Param('id', ParseUUIDPipe) id: string) {
     return this.flowsService.validateFlow(id);
   }
 
-  @Get(':id/status')
-  @ApiOperation({ summary: 'Get flow execution status' })
+  @Get(':id/versions')
+  @ApiOperation({ summary: 'Get flow version history' })
   @ApiParam({ name: 'id', description: 'Flow UUID' })
-  @ApiResponse({ status: 200, description: 'Flow status retrieved' })
-  @ApiResponse({ status: 404, description: 'Flow not found' })
-  async getFlowStatus(@Param('id', ParseUUIDPipe) id: string) {
-    return this.flowsService.getFlowStatus(id);
+  @ApiResponse({
+    status: 200,
+    description: 'Flow versions retrieved successfully.',
+  })
+  @ApiResponse({ status: 404, description: 'Flow not found.' })
+  async getFlowVersions(@Param('id', ParseUUIDPipe) id: string) {
+    return this.flowsService.getFlowVersions(id);
+  }
+
+  @Post(':id/versions/:version/rollback')
+  @ApiOperation({ summary: 'Rollback flow to a previous version' })
+  @ApiParam({ name: 'id', description: 'Flow UUID' })
+  @ApiParam({ name: 'version', description: 'Version number to rollback to' })
+  @ApiResponse({ status: 200, description: 'Flow rolled back successfully.' })
+  @ApiResponse({ status: 404, description: 'Flow or version not found.' })
+  @ApiResponse({ status: 400, description: 'Invalid version number.' })
+  async rollbackFlow(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('version') version: string,
+  ) {
+    const versionNumber = parseInt(version, 10);
+    if (isNaN(versionNumber)) {
+      throw new Error('Invalid version number');
+    }
+    return this.flowsService.rollbackFlow(id, versionNumber);
   }
 }

@@ -78,7 +78,7 @@ export class SchedulerService {
       );
 
       const response = await firstValueFrom(
-        this.httpService.get(`${this.orchestratorBaseUrl}/jobs`, {
+        this.httpService.get(`${this.orchestratorBaseUrl}/api/v1/jobs`, {
           params,
           timeout: this.configService.orchestratorTimeout,
         }),
@@ -104,7 +104,7 @@ export class SchedulerService {
       );
 
       const response = await firstValueFrom(
-        this.httpService.get(`${this.orchestratorBaseUrl}/jobs/${id}`, {
+        this.httpService.get(`${this.orchestratorBaseUrl}/api/v1/jobs/${id}`, {
           timeout: this.configService.orchestratorTimeout,
         }),
       );
@@ -131,9 +131,13 @@ export class SchedulerService {
       );
 
       const response = await firstValueFrom(
-        this.httpService.post(`${this.orchestratorBaseUrl}/jobs`, schedule, {
-          timeout: this.configService.orchestratorTimeout,
-        }),
+        this.httpService.post(
+          `${this.orchestratorBaseUrl}/api/v1/jobs`,
+          schedule,
+          {
+            timeout: this.configService.orchestratorTimeout,
+          },
+        ),
       );
 
       return response.data;
@@ -160,7 +164,7 @@ export class SchedulerService {
 
       const response = await firstValueFrom(
         this.httpService.put(
-          `${this.orchestratorBaseUrl}/jobs/${id}`,
+          `${this.orchestratorBaseUrl}/api/v1/jobs/${id}`,
           schedule,
           {
             timeout: this.configService.orchestratorTimeout,
@@ -188,9 +192,12 @@ export class SchedulerService {
       );
 
       const response = await firstValueFrom(
-        this.httpService.delete(`${this.orchestratorBaseUrl}/jobs/${id}`, {
-          timeout: this.configService.orchestratorTimeout,
-        }),
+        this.httpService.delete(
+          `${this.orchestratorBaseUrl}/api/v1/jobs/${id}`,
+          {
+            timeout: this.configService.orchestratorTimeout,
+          },
+        ),
       );
 
       return response.data;
@@ -217,7 +224,7 @@ export class SchedulerService {
 
       const response = await firstValueFrom(
         this.httpService.patch(
-          `${this.orchestratorBaseUrl}/jobs/${id}/toggle`,
+          `${this.orchestratorBaseUrl}/api/v1/jobs/${id}/toggle`,
           { enabled },
           {
             timeout: this.configService.orchestratorTimeout,
@@ -248,7 +255,7 @@ export class SchedulerService {
 
       const response = await firstValueFrom(
         this.httpService.post(
-          `${this.orchestratorBaseUrl}/jobs/${id}/execute`,
+          `${this.orchestratorBaseUrl}/api/v1/jobs/${id}/execute`,
           {},
           {
             timeout: this.configService.orchestratorTimeout,
@@ -284,7 +291,7 @@ export class SchedulerService {
 
       const response = await firstValueFrom(
         this.httpService.get(
-          `${this.orchestratorBaseUrl}/jobs/${id}/executions`,
+          `${this.orchestratorBaseUrl}/api/v1/jobs/${id}/executions`,
           {
             params: queryParams,
             timeout: this.configService.orchestratorTimeout,
@@ -299,6 +306,328 @@ export class SchedulerService {
         error.message,
       );
       throw new Error(`Failed to get schedule executions: ${error.message}`);
+    }
+  }
+
+  /**
+   * Enable schedule (proxy to orchestrator PUT /jobs/:id/toggle)
+   */
+  async enableSchedule(id: string): Promise<ScheduledJob> {
+    try {
+      this.logger.debug(
+        `🔄 Proxying POST /scheduler/schedules/${id}/enable to orchestrator PUT /jobs/${id}/toggle`,
+      );
+
+      const response = await firstValueFrom(
+        this.httpService.put(
+          `${this.orchestratorBaseUrl}/api/v1/jobs/${id}/toggle`,
+          { enabled: true },
+          {
+            timeout: this.configService.orchestratorTimeout,
+          },
+        ),
+      );
+
+      return response.data;
+    } catch (error) {
+      this.logger.error(
+        `❌ Failed to enable schedule ${id} in orchestrator:`,
+        error.message,
+      );
+      throw new Error(`Failed to enable schedule: ${error.message}`);
+    }
+  }
+
+  /**
+   * Disable schedule (proxy to orchestrator PUT /jobs/:id/toggle)
+   */
+  async disableSchedule(id: string): Promise<ScheduledJob> {
+    try {
+      this.logger.debug(
+        `🔄 Proxying POST /scheduler/schedules/${id}/disable to orchestrator PUT /jobs/${id}/toggle`,
+      );
+
+      const response = await firstValueFrom(
+        this.httpService.put(
+          `${this.orchestratorBaseUrl}/api/v1/jobs/${id}/toggle`,
+          { enabled: false },
+          {
+            timeout: this.configService.orchestratorTimeout,
+          },
+        ),
+      );
+
+      return response.data;
+    } catch (error) {
+      this.logger.error(
+        `❌ Failed to disable schedule ${id} in orchestrator:`,
+        error.message,
+      );
+      throw new Error(`Failed to disable schedule: ${error.message}`);
+    }
+  }
+
+  /**
+   * Get all executions (proxy to orchestrator /jobs/executions)
+   */
+  async getExecutions(
+    params?: any,
+  ): Promise<{ executions: any[]; pagination: any }> {
+    try {
+      this.logger.debug(
+        '🔄 Proxying GET /scheduler/executions to orchestrator /jobs/executions',
+      );
+
+      const response = await firstValueFrom(
+        this.httpService.get(
+          `${this.orchestratorBaseUrl}/api/v1/jobs/executions`,
+          {
+            params,
+            timeout: this.configService.orchestratorTimeout,
+          },
+        ),
+      );
+
+      return response.data;
+    } catch (error) {
+      this.logger.error(
+        '❌ Failed to fetch executions from orchestrator:',
+        error.message,
+      );
+      throw new Error(`Failed to fetch executions: ${error.message}`);
+    }
+  }
+
+  /**
+   * Get execution details (proxy to orchestrator /jobs/executions/:id)
+   */
+  async getExecutionDetails(id: string): Promise<any> {
+    try {
+      this.logger.debug(
+        `🔄 Proxying GET /scheduler/executions/${id} to orchestrator /jobs/executions/${id}`,
+      );
+
+      const response = await firstValueFrom(
+        this.httpService.get(
+          `${this.orchestratorBaseUrl}/api/v1/jobs/executions/${id}`,
+          {
+            timeout: this.configService.orchestratorTimeout,
+          },
+        ),
+      );
+
+      return response.data;
+    } catch (error) {
+      this.logger.error(
+        `❌ Failed to fetch execution ${id} from orchestrator:`,
+        error.message,
+      );
+      throw new Error(`Failed to fetch execution: ${error.message}`);
+    }
+  }
+
+  /**
+   * Get execution logs (proxy to orchestrator /jobs/executions/:id/logs)
+   */
+  async getExecutionLogs(id: string, params?: any): Promise<any[]> {
+    try {
+      this.logger.debug(
+        `🔄 Proxying GET /scheduler/executions/${id}/logs to orchestrator /jobs/executions/${id}/logs`,
+      );
+
+      const response = await firstValueFrom(
+        this.httpService.get(
+          `${this.orchestratorBaseUrl}/api/v1/jobs/executions/${id}/logs`,
+          {
+            params,
+            timeout: this.configService.orchestratorTimeout,
+          },
+        ),
+      );
+
+      return response.data;
+    } catch (error) {
+      this.logger.error(
+        `❌ Failed to fetch execution logs ${id} from orchestrator:`,
+        error.message,
+      );
+      throw new Error(`Failed to fetch execution logs: ${error.message}`);
+    }
+  }
+
+  /**
+   * Retry execution (proxy to orchestrator POST /jobs/executions/:id/retry)
+   */
+  async retryExecution(
+    id: string,
+  ): Promise<{ executionId: string; message: string }> {
+    try {
+      this.logger.debug(
+        `🔄 Proxying POST /scheduler/executions/${id}/retry to orchestrator POST /jobs/executions/${id}/retry`,
+      );
+
+      const response = await firstValueFrom(
+        this.httpService.post(
+          `${this.orchestratorBaseUrl}/api/v1/jobs/executions/${id}/retry`,
+          {},
+          {
+            timeout: this.configService.orchestratorTimeout,
+          },
+        ),
+      );
+
+      return response.data;
+    } catch (error) {
+      this.logger.error(
+        `❌ Failed to retry execution ${id} in orchestrator:`,
+        error.message,
+      );
+      throw new Error(`Failed to retry execution: ${error.message}`);
+    }
+  }
+
+  /**
+   * Cancel execution (proxy to orchestrator POST /jobs/executions/:id/cancel)
+   */
+  async cancelExecution(id: string): Promise<void> {
+    try {
+      this.logger.debug(
+        `🔄 Proxying POST /scheduler/executions/${id}/cancel to orchestrator POST /jobs/executions/${id}/cancel`,
+      );
+
+      await firstValueFrom(
+        this.httpService.post(
+          `${this.orchestratorBaseUrl}/api/v1/jobs/executions/${id}/cancel`,
+          {},
+          {
+            timeout: this.configService.orchestratorTimeout,
+          },
+        ),
+      );
+    } catch (error) {
+      this.logger.error(
+        `❌ Failed to cancel execution ${id} in orchestrator:`,
+        error.message,
+      );
+      throw new Error(`Failed to cancel execution: ${error.message}`);
+    }
+  }
+
+  /**
+   * Execute flow manually (proxy to orchestrator POST /jobs/execute)
+   */
+  async executeFlowManually(
+    flowId: string,
+    metadata?: Record<string, any>,
+  ): Promise<{ executionId: string }> {
+    try {
+      this.logger.debug(
+        `🔄 Proxying POST /scheduler/executions to orchestrator POST /jobs/execute`,
+      );
+
+      const response = await firstValueFrom(
+        this.httpService.post(
+          `${this.orchestratorBaseUrl}/api/v1/jobs/execute`,
+          { flowId, metadata },
+          {
+            timeout: this.configService.orchestratorTimeout,
+          },
+        ),
+      );
+
+      return response.data;
+    } catch (error) {
+      this.logger.error(
+        `❌ Failed to execute flow ${flowId} manually in orchestrator:`,
+        error.message,
+      );
+      throw new Error(`Failed to execute flow manually: ${error.message}`);
+    }
+  }
+
+  /**
+   * Get job statistics (proxy to orchestrator GET /statistics/overview)
+   */
+  async getJobStats(): Promise<any> {
+    try {
+      this.logger.debug(
+        '🔄 Proxying GET /scheduler/jobs/stats to orchestrator GET /statistics/overview',
+      );
+
+      const response = await firstValueFrom(
+        this.httpService.get(
+          `${this.orchestratorBaseUrl}/api/v1/statistics/overview`,
+          {
+            timeout: this.configService.orchestratorTimeout,
+          },
+        ),
+      );
+
+      return response.data;
+    } catch (error) {
+      this.logger.error(
+        '❌ Failed to fetch job stats from orchestrator:',
+        error.message,
+      );
+      throw new Error(`Failed to fetch job stats: ${error.message}`);
+    }
+  }
+
+  /**
+   * Bulk enable schedules (proxy to orchestrator)
+   */
+  async bulkEnableSchedules(scheduleIds: string[]): Promise<any> {
+    try {
+      this.logger.debug(
+        '🔄 Proxying POST /scheduler/schedules/bulk/enable to orchestrator',
+      );
+
+      const response = await firstValueFrom(
+        this.httpService.post(
+          `${this.orchestratorBaseUrl}/api/v1/jobs/bulk/enable`,
+          { scheduleIds },
+          {
+            timeout: this.configService.orchestratorTimeout,
+          },
+        ),
+      );
+
+      return response.data;
+    } catch (error) {
+      this.logger.error(
+        '❌ Failed to bulk enable schedules in orchestrator:',
+        error.message,
+      );
+      throw new Error(`Failed to bulk enable schedules: ${error.message}`);
+    }
+  }
+
+  /**
+   * Bulk disable schedules (proxy to orchestrator)
+   */
+  async bulkDisableSchedules(scheduleIds: string[]): Promise<any> {
+    try {
+      this.logger.debug(
+        '🔄 Proxying POST /scheduler/schedules/bulk/disable to orchestrator',
+      );
+
+      const response = await firstValueFrom(
+        this.httpService.post(
+          `${this.orchestratorBaseUrl}/api/v1/jobs/bulk/disable`,
+          { scheduleIds },
+          {
+            timeout: this.configService.orchestratorTimeout,
+          },
+        ),
+      );
+
+      return response.data;
+    } catch (error) {
+      this.logger.error(
+        '❌ Failed to bulk disable schedules in orchestrator:',
+        error.message,
+      );
+      throw new Error(`Failed to bulk disable schedules: ${error.message}`);
     }
   }
 }
